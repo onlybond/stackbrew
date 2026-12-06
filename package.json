@@ -1,6 +1,6 @@
 {
   "name": "create-stackbrew",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "AI-first project scaffolder: CLI, JSON mode and MCP server",
   "type": "module",
   "packageManager": "pnpm@11.25.0",
