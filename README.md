@@ -1,1 +1,35 @@
 # stackbrew
+
+AI-first project scaffolder. One core, three interfaces:
+
+- **CLI**: `stackbrew create my-app --template nextjs-saas --db postgres --auth better-auth`
+- **JSON mode**: `stackbrew create-json --json '{"name":"app","overrides":{"db":"postgres"}}'`
+- **MCP server**: `stackbrew mcp` exposes `list_options`, `validate_stack`, `plan_project`, `create_project` to AI agents.
+
+Generated projects use version-pinned, declarative recipes, and every supported combination is scaffolded, installed, linted, typechecked, tested and built in CI (`pnpm matrix`).
+
+## Status (v0.0.1, early)
+
+| Area | Implemented today |
+|---|---|
+| Framework | Next.js 16 (App Router) |
+| Database | PostgreSQL via Drizzle (local Docker or Neon) |
+| Auth | Better Auth, email + password |
+| UI / data | Tailwind v4, shadcn, TanStack Query |
+| Tooling | Biome, Vitest, t3-env, GitHub Actions, Dockerfile, AGENTS.md |
+| Deploy | Vercel, Docker |
+
+The catalog lists about 200 options; anything not implemented is rejected with a message telling you what is supported. Run `stackbrew list` to see the current state.
+
+## Develop
+
+```bash
+pnpm install
+pnpm dev create my-app --dry-run   # run the CLI from source
+pnpm test                          # unit tests
+pnpm matrix                        # scaffold + install + lint/typecheck/test/build several stacks
+```
+
+## Roadmap
+
+Hono backend, TanStack Start, Stripe, Resend, OAuth providers, `add` / `doctor` / `upgrade` commands, a web stack builder that emits the final command.
