@@ -38,7 +38,9 @@ Common flags
   --no-install        skip dependency install
   --no-git            skip git init
   --json              machine-readable output
-  --yes               accept defaults, no prompts
+  --yes               skip the interactive prompts and use defaults
+
+Run with no flags in a terminal to get the step-by-step wizard.
 
 Options (override template values): ${[...catIds].map(kebab).map((x) => "--" + x).join(" ")}
 `;
@@ -163,17 +165,30 @@ async function main() {
   }
 
   if (cmd === "create") {
-    const name = positionals[0];
+    let name = positionals[0];
+    let template = typeof values.template === "string" ? values.template : undefined;
+    let overrides = overridesFrom(values);
+    let install = values["no-install"] !== true;
+    let git = values["no-git"] !== true;
+    let finalPm = pm;
+    // Interactive wizard: a real terminal, no --yes/--json/--dry-run, and not driven by an agent.
+    const interactive = process.stdin.isTTY && process.stdout.isTTY && !wantsJson && values.yes !== true && values["dry-run"] !== true;
+    if (interactive) {
+      const { runWizard } = await import("./wizard.js");
+      const r = await runWizard({ name, template, overrides, pm, install, git });
+      ({ name, template, overrides, install, git } = r);
+      finalPm = r.pm;
+    }
     if (!name) {
       console.error("Missing project name.\n\n" + HELP);
       process.exit(1);
     }
-    return create(name, typeof values.template === "string" ? values.template : undefined, overridesFrom(values), {
-      pm,
+    return create(name, template, overrides, {
+      pm: finalPm,
       dry: values["dry-run"] === true,
       json: wantsJson,
-      install: values["no-install"] !== true,
-      git: values["no-git"] !== true,
+      install,
+      git,
     });
   }
 
