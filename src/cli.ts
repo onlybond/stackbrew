@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { basename, resolve } from "node:path";
 import { CATS, TEMPLATES, type S } from "./schema/catalog.js";
 import { SUPPORTED, apply, plan, validate } from "./core/engine.js";
-import type { Pm } from "./core/types.js";
+import { PMS, type Pm } from "./core/types.js";
 
 const kebab = (s: string) => s.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
 const camel = (s: string) => s.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
@@ -33,7 +33,7 @@ Usage
 
 Common flags
   --template <name>   start from a template (see 'list')
-  --pm <pnpm|npm|bun|yarn>   package manager (default pnpm)
+  --pm <pnpm|npm|bun>   package manager (default: the one you ran this with)
   --dry-run           print the plan, write nothing
   --no-install        skip dependency install
   --no-git            skip git init
@@ -104,13 +104,21 @@ async function create(name: string, template: string | undefined, overrides: S, 
 
 async function main() {
   const argv = process.argv.slice(2);
-  const cmd = argv[0] && !argv[0].startsWith("-") ? argv[0] : "create";
+  const COMMANDS = ["create", "create-json", "list", "validate", "mcp", "help"];
+  // `npx create-stackbrew my-app` passes the name first, so a non-command word means "create <name>".
+  const cmd = argv[0] && COMMANDS.includes(argv[0]) ? argv[0] : "create";
   const rest = cmd === argv[0] ? argv.slice(1) : argv;
   const parsed = parseArgs({ args: rest, allowPositionals: true, options: { ...OPTIONS, json: { type: cmd === "create-json" ? "string" : "boolean" } } });
   const values = parsed.values as Record<string, string | boolean | undefined>;
   const positionals = parsed.positionals;
     const wantsJson = values.json === true;
-  const pm = (typeof values.pm === "string" ? values.pm : "pnpm") as Pm;
+  const detected = (process.env.npm_config_user_agent ?? "").split("/")[0];
+  const pmRaw = typeof values.pm === "string" ? values.pm : (PMS as string[]).includes(detected) ? detected : "pnpm";
+  if (!(PMS as string[]).includes(pmRaw)) {
+    console.error("Unsupported package manager '" + pmRaw + "'. Supported: " + PMS.join(", "));
+    process.exit(1);
+  }
+  const pm = pmRaw as Pm;
 
   if (cmd === "help" || values.help) return console.log(HELP);
 
@@ -151,7 +159,7 @@ async function main() {
       console.log(JSON.stringify({ ok: false, issues: [{ level: "err", message: "'name' is required" }] }));
       process.exit(1);
     }
-    return create(cfg.name, cfg.template, cfg.overrides ?? {}, { pm: cfg.pm ?? "pnpm", dry: !!cfg.dryRun, json: true, install: values["no-install"] !== true, git: values["no-git"] !== true });
+    return create(cfg.name, cfg.template, cfg.overrides ?? {}, { pm: cfg.pm && (PMS as string[]).includes(cfg.pm) ? cfg.pm : "pnpm", dry: !!cfg.dryRun, json: true, install: values["no-install"] !== true, git: values["no-git"] !== true });
   }
 
   if (cmd === "create") {

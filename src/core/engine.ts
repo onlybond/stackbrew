@@ -134,6 +134,7 @@ export function plan(name: string, config: S, pm: Pm = "pnpm"): Plan {
 
   return {
     name,
+    pm,
     config,
     recipes: active.map((r) => ({ id: r.id, docs: r.docs })),
     files,
@@ -168,6 +169,8 @@ export function apply(p: Plan, dir: string): string[] {
     scripts: sortKeys(p.scripts),
     dependencies: sortKeys(p.deps),
     devDependencies: sortKeys(p.devDeps),
+    // bun skips dependency install scripts unless trusted
+    ...(p.pm === "bun" ? { trustedDependencies: ["esbuild", "sharp", "@tailwindcss/oxide", "unrs-resolver"] } : {}),
   };
   write("package.json", JSON.stringify(pkg, null, 2));
 

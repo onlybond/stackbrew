@@ -20,6 +20,8 @@ const COMBOS: Combo[] = [
   { name: "neon-no-ui", args: ["--dbhost", "neon", "--ui", "none"] },
   { name: "docker-deploy", args: ["--deploy", "docker"] },
   { name: "landing-npm", args: ["--template", "blank", "--auth", "none", "--db", "none", "--orm", "none", "--dbhost", "none", "--data", "none"], pm: "npm" },
+  { name: "bun-defaults", args: [], pm: "bun" },
+  { name: "bun-docker-deploy", args: ["--deploy", "docker"], pm: "bun" },
 ];
 
 const filter = process.argv[2];

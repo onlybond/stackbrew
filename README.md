@@ -2,6 +2,7 @@
 
 AI-first project scaffolder. One core, three interfaces:
 
+- **Run it**: `npx create-stackbrew my-app`, `pnpm create stackbrew my-app` or `bun create stackbrew my-app` (package manager is auto-detected; pnpm, npm and bun are tested, yarn is not supported yet)
 - **CLI**: `stackbrew create my-app --template nextjs-saas --db postgres --auth better-auth`
 - **JSON mode**: `stackbrew create-json --json '{"name":"app","overrides":{"db":"postgres"}}'`
 - **MCP server**: `stackbrew mcp` exposes `list_options`, `validate_stack`, `plan_project`, `create_project` to AI agents.

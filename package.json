@@ -1,18 +1,27 @@
 {
-  "name": "stackbrew",
+  "name": "create-stackbrew",
   "version": "0.0.1",
-  "description": "AI-first project scaffolder: tested recipes, dry-run plans, MCP server.",
+  "description": "AI-first project scaffolder: CLI, JSON mode and MCP server",
   "type": "module",
   "packageManager": "pnpm@11.25.0",
-  "bin": { "stackbrew": "dist/cli.js" },
-  "files": ["dist"],
-  "engines": { "node": ">=20" },
+  "bin": {
+    "create-stackbrew": "dist/cli.js",
+    "stackbrew": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "tsx src/cli.ts",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "tsx --test test/*.test.ts",
-    "matrix": "tsx test/matrix.ts"
+    "matrix": "tsx test/matrix.ts",
+    "prepublishOnly": "pnpm typecheck && pnpm test && pnpm build"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
@@ -22,5 +31,10 @@
     "@types/node": "^22.10.0",
     "tsx": "^4.23.15",
     "typescript": "^5.9.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/onlybond/stackbrew.git"
   }
 }

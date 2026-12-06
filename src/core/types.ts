@@ -6,7 +6,8 @@ export type Provider = { import: string; open: string; close: string };
 /** Everything a recipe may read while generating files. */
 export type Ctx = { name: string; pm: Pm; s: S; providers: Provider[]; has: (id: string) => boolean };
 
-export type Pm = "pnpm" | "npm" | "bun" | "yarn";
+export type Pm = "pnpm" | "npm" | "bun";
+export const PMS: Pm[] = ["pnpm", "npm", "bun"];
 
 /**
  * A recipe is one verified building block. It declares what it adds
@@ -26,6 +27,7 @@ export type Recipe = {
 };
 
 export type Plan = {
+  pm: Pm;
   name: string;
   config: S;
   recipes: { id: string; docs: string }[];

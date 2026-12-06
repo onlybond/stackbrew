@@ -582,8 +582,8 @@ const dockerfile: Recipe = {
   docs: "node:22-alpine, next standalone output",
   applies: (s) => s.deploy === "docker" && s.framework === "next",
   files: (c) => {
-    const install = c.pm === "pnpm" ? "corepack enable && pnpm install" : c.pm === "yarn" ? "yarn install" : "npm install";
-    const build = c.pm === "pnpm" ? "pnpm build" : c.pm === "yarn" ? "yarn build" : "npm run build";
+    const install = c.pm === "pnpm" ? "corepack enable && pnpm install" : c.pm === "bun" ? "npm install -g bun && bun install" : "npm install";
+    const build = c.pm === "pnpm" ? "pnpm build" : c.pm === "bun" ? "bun run build" : "npm run build";
     return {
       Dockerfile: [
         "FROM node:22-alpine AS build",
