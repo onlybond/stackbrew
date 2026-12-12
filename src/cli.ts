@@ -87,6 +87,8 @@ async function create(name: string, template: string | undefined, overrides: S, 
     return;
   }
   const written = apply(p, dir);
+  // No `cd` step when the project was created in the current directory.
+  const nextSteps = dir === process.cwd() ? p.nextSteps.slice(1) : p.nextSteps;
   if (opts.git) spawnSync("git", ["init", "-q"], { cwd: dir });
   let installed = false;
   if (opts.install) {
@@ -99,8 +101,8 @@ async function create(name: string, template: string | undefined, overrides: S, 
   }
   out(
     opts.json,
-    { ok: true, dir, files: written, installed, warnings: v.issues, nextSteps: p.nextSteps.slice(installed ? 0 : 0) },
-    "\n✔ Created " + name + " (" + written.length + " files" + (installed ? ", deps installed" : "") + ")\n\nNext steps:\n" + p.nextSteps.map((s) => "  " + s).join("\n") + (v.issues.length ? "\n\nNotes:\n" + fmtIssues(v.issues) : ""),
+    { ok: true, dir, files: written, installed, warnings: v.issues, nextSteps },
+    "\n✔ Created " + name + " (" + written.length + " files" + (installed ? ", deps installed" : "") + ")\n\nNext steps:\n" + nextSteps.map((s) => "  " + s).join("\n") + (v.issues.length ? "\n\nNotes:\n" + fmtIssues(v.issues) : ""),
   );
 }
 

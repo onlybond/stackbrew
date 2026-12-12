@@ -23,7 +23,8 @@
     "matrix": "tsx test/matrix.ts",
     "prepublishOnly": "pnpm typecheck && pnpm test && pnpm build",
     "release:patch": "npm version patch -m \"v%s\" && git push --follow-tags",
-    "release:minor": "npm version minor -m \"v%s\" && git push --follow-tags"
+    "release:minor": "npm version minor -m \"v%s\" && git push --follow-tags",
+    "bench": "tsx bench/run.ts"
   },
   "dependencies": {
     "@clack/prompts": "^1.9.0",

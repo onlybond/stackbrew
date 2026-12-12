@@ -50,3 +50,10 @@ test("apply writes env with a generated secret and refuses non-empty dirs", () =
   assert.ok(existsSync(join(dir, "stackbrew.json")));
   assert.throws(() => apply(p, dir), /not empty/);
 });
+
+test("schema has no example table and is still a module without auth", () => {
+  const withAuth = plan("a", validate(undefined).config).files["src/db/schema.ts"];
+  assert.ok(!withAuth.includes('pgTable("note"'));
+  const bare = plan("a", validate(undefined, { auth: "none", authFeatures: "none" }).config);
+  assert.ok(bare.files["src/db/schema.ts"].includes("export {};"));
+});

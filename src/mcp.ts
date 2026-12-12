@@ -1,9 +1,10 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { resolve } from "node:path";
+import { basename, resolve } from "node:path";
 import { CATS, TEMPLATES } from "./schema/catalog.js";
 import { SUPPORTED, apply, plan, validate } from "./core/engine.js";
+import { VERSION } from "./core/version.js";
 
 const text = (data: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }] });
 
@@ -14,7 +15,7 @@ const stackInput = {
 };
 
 export async function startMcp() {
-  const server = new McpServer({ name: "stackbrew", version: "0.0.1" });
+  const server = new McpServer({ name: "stackbrew", version: VERSION });
 
   server.registerTool(
     "list_options",
@@ -45,14 +46,16 @@ export async function startMcp() {
 
   server.registerTool(
     "create_project",
-    { description: "Scaffold the project into a new directory under `cwd`. Fails if the directory is not empty. Does not install dependencies; run the package manager afterwards.", inputSchema: { name: z.string(), cwd: z.string().describe("Absolute parent directory"), ...stackInput } },
+    { description: "Scaffold the project into a new directory under `cwd`, or in `cwd` itself when name is \".\". Fails if the directory is not empty. Does not install dependencies; run the package manager afterwards.", inputSchema: { name: z.string(), cwd: z.string().describe("Absolute parent directory"), ...stackInput } },
     async ({ name, cwd, template, overrides }) => {
       const v = validate(template, overrides ?? {});
       if (!v.ok) return text({ ok: false, issues: v.issues });
-      const p = plan(name, v.config);
+      const dir = resolve(cwd, name);
+      const p = plan(basename(dir), v.config);
       try {
-        const files = apply(p, resolve(cwd, name));
-        return text({ ok: true, dir: resolve(cwd, name), files, warnings: v.issues, nextSteps: p.nextSteps });
+        const files = apply(p, dir);
+        const nextSteps = dir === resolve(cwd) ? p.nextSteps.slice(1) : p.nextSteps;
+        return text({ ok: true, dir, files, warnings: v.issues, nextSteps });
       } catch (e) {
         return text({ ok: false, issues: [{ level: "err", message: e instanceof Error ? e.message : String(e) }] });
       }

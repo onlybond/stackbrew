@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import { CATS, RULES, TEMPLATES, defaults, type S } from "../schema/catalog.js";
 import type { Issue, Plan, Pm, Validation } from "./types.js";
 import { RECIPES } from "../recipes/index.js";
+import { VERSION } from "./version.js";
 
 /** What the engine can really generate today. Everything else is catalog-only. */
 export const SUPPORTED: Record<string, string[]> = {
@@ -162,7 +163,7 @@ export function apply(p: Plan, dir: string): string[] {
   };
 
   const pkg = {
-    name: p.name,
+    name: p.name.toLowerCase(),
     version: "0.1.0",
     private: true,
     type: "module",
@@ -185,7 +186,7 @@ export function apply(p: Plan, dir: string): string[] {
 
   write(
     "stackbrew.json",
-    JSON.stringify({ stackbrew: "0.0.1", config: p.config, recipes: p.recipes }, null, 2),
+    JSON.stringify({ stackbrew: VERSION, config: p.config, recipes: p.recipes }, null, 2),
   );
   return written;
 }

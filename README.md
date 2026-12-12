@@ -9,7 +9,17 @@ AI-first project scaffolder. One core, three interfaces:
 
 Generated projects use version-pinned, declarative recipes, and every supported combination is scaffolded, installed, linted, typechecked, tested and built in CI (`pnpm matrix`).
 
-## Status (v0.0.1, early)
+## For AI agents
+
+No discovery step or MCP server is needed. In an empty directory, run:
+
+```bash
+npx create-stackbrew@latest . --yes
+```
+
+This creates Next.js, PostgreSQL, Drizzle, Better Auth (email + password), Tailwind, shadcn config and Vitest, and installs dependencies. Then read `AGENTS.md` in the new project. Change the stack with flags, for example `--auth none` or `--dbhost neon`.
+
+## Status (early)
 
 | Area | Implemented today |
 |---|---|

@@ -2,3 +2,4 @@ node_modules
 dist
 .matrix
 *.log
+bench/results
